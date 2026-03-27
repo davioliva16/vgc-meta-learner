@@ -27,7 +27,7 @@ echo "------------------------------------------------------------"
 echo " Installing data science packages"
 echo "------------------------------------------------------------"
  
-pip install numpy pandas matplotlib
+pip install numpy pandas matplotlib tqdm
  
 echo ""
 echo "------------------------------------------------------------"

@@ -21,17 +21,14 @@ def make_vocabulary(teams):
     return {slug: idx for idx, slug in enumerate(sorted(vocab))}
 
 def make_usage_percentage(teams):
-    usage = {}
+    counts = {}
     for team in teams:
         for pokemon in team['pokemon']:
             slug = pokemon['slug']
-            if slug not in usage:
-                usage[slug] = 0
-            usage[slug] += 1
+            counts[slug] = counts.get(slug, 0) + 1
     total_teams = len(teams)
-    for slug in usage:
-        usage[slug] /= total_teams
-    return usage
+    usage = {slug: count / total_teams for slug, count in counts.items()}
+    return usage, counts
 
 def create_normalized_success_rate(teams):
     # player_count in the raw data is scraped unreliably; derive the true
@@ -102,14 +99,16 @@ def load_processed_data(regulation):
 
 
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--regulation', '-r', type=str, default='sv_reg_F')
+    args = parser.parse_args()
 
-    regulation = 'sv_reg_F'
+    regulation = args.regulation
 
     teams = get_teams(regulation=regulation)
     vocab = make_vocabulary(teams)
-    usage = make_usage_percentage(teams)
+    usage, counts = make_usage_percentage(teams)
     success_rate = create_normalized_success_rate(teams)
-    data = {'vocab': vocab, 'usage': usage, 'success_rate': success_rate}
+    data = {'vocab': vocab, 'usage': usage, 'counts': counts, 'success_rate': success_rate}
     save_data(regulation, data)
-
-    print(max(usage, key=usage.get))
